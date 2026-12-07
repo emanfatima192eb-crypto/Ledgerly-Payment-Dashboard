@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledgerly - Payment Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="#overview" class="brand" aria-label="Ledgerly home">
+        <div class="logo-icon">◆</div>
+        <span class="logo-text">Ledgerly</span>
+        
+    </a>
+
+    <div class="nav-divider"></div>
+
+    <nav>
+        <a href="#overview" class="active">Overview</a>
+        <a href="#payments">Payments</a>
+    </nav>
+
+    <div class="workspace">
+        <span>Demo Workspace</span>
+        <span class="dropdown-icon">⌄</span>
+    </div>
+</header>
+
+<main class="dashboard" id="overview">
+
+    <section class="page-header">
+        <div>
+            <h1>Payment overview</h1>
+            <p>Your monthly payments, all in one place.</p>
+        </div>
+
+        <div class="header-actions">
+            <div class="month-picker">
+                <input type="month" id="monthSelect" value="2026-12">
+            </div>
+            <button class="add-payment-btn" id="addPaymentBtn">+ Add payment</button>
+        </div>
+    </section>
+
+    <section class="summary-section">
+        <div class="summary-card">
+            <p>Total Scheduled</p>
+            <h2 id="totalAmount">PKR 0</h2>
+            <span id="totalCount">0 payments this month</span>
+        </div>
+
+        <div class="summary-card">
+            <p>Paid so far</p>
+            <h2 id="paidAmount">PKR 0</h2>
+            <span id="paidCount">0 payments completed</span>
+        </div>
+
+        <div class="summary-card">
+            <p>Still to pay</p>
+            <h2 id="pendingAmount">PKR 0</h2>
+            <span id="pendingCount">0 payments remaining</span>
+        </div>
+    </section>
+
+    <section class="schedule-container">
+
+        <section class="chart-section">
+            <div class="section-heading">
+                <h2>Payment Schedule</h2>
+                <p>Weekly scheduled payments for the selected month.</p>
+            </div>
+        
+            <div id="weeklyChart" class="chart"></div>
+        </section>
+
+        <section class="next-payments">
+            <div class="section-heading">
+                <h2>Next to Pay</h2>
+                <p>Your upcoming pending payments.</p>
+            </div>
+
+            <div id="nextPaymentList"></div>
+        </section>
+
+    </section>
+
+    <section class="payments-section" id="payments">
+
+        <div class="payments-header">
+
+            <div class="section-heading">
+                <h2>Payment Checklist</h2>
+                <p>Manage and track your monthly payments.</p>
+            </div>
+             
+            <div class="payment-filters">
+            
+                <div class="filter-input">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7"></circle>
+                        <path d="m20 20-4-4"></path>
+                    </svg>
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        placeholder="Search payments..."
+                    >
+                </div>
+
+                <div class="filter-select">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 5h16l-6.5 7.5v5l-3 1.5v-6.5L4 5z"></path>
+                    </svg>
+
+                    <select id="categoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="Office">Office</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Household">Household</option>
+                        <option value="Food">Food</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="filter-select">
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+
+            </div>
+
+        </div>
+
+        <form id="paymentForm" class="payment-form" hidden>
+            <h3>Add a new payment</h3>
+
+            <div class="form-grid">
+                <div>
+                    <label for="paymentTitle">Payment name</label>
+                    <input type="text" id="paymentTitle" placeholder="e.g. Office rent" required>
+                </div>
+
+                <div>
+                    <label for="paymentCategory">Category</label>
+                    <select id="paymentCategory" required>
+                        <option value="">Select category</option>
+                        <option value="Office">Office</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Household">Household</option>
+                        <option value="Food">Food</option>
+                        <option value="Transport">Transport</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="paymentDate">Due date</label>
+                    <input type="date" id="paymentDate" required>
+                </div>
+
+                <div>
+                    <label for="paymentAmount">Amount (PKR)</label>
+                    <input type="number" id="paymentAmount" min="1" step="1" placeholder="Enter amount" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Save payment</button>
+                <button type="button" id="cancelFormBtn" class="cancel-btn">Cancel</button>
+            </div>
+        </form>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Payment</th>
+                        <th>Category</th>
+                        <th>Due date</th>
+                        <th>Amount (PKR)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="paymentTableBody"></tbody>
+            </table>
+        </div>
+
+        <p id="emptyMessage" class="empty-message" hidden>No payments found.</p>
+
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
