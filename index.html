@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,19 +13,18 @@
     <a href="#overview" class="brand" aria-label="Ledgerly home">
         <div class="logo-icon">◆</div>
         <span class="logo-text">Ledgerly</span>
-        
     </a>
 
     <div class="nav-divider"></div>
 
-    <nav>
+    <nav aria-label="Main navigation">
         <a href="#overview" class="active">Overview</a>
         <a href="#payments">Payments</a>
     </nav>
 
     <div class="workspace">
         <span>Demo Workspace</span>
-        <span class="dropdown-icon">⌄</span>
+        <span class="dropdown-icon" aria-hidden="true">⌄</span>
     </div>
 </header>
 
@@ -38,9 +38,12 @@
 
         <div class="header-actions">
             <div class="month-picker">
-                <input type="month" id="monthSelect" value="2026-12">
+                <input type="month" id="monthSelect" value="2026-12" aria-label="Select month">
             </div>
-            <button class="add-payment-btn" id="addPaymentBtn">+ Add payment</button>
+
+            <button type="button" class="add-payment-btn" id="addPaymentBtn">
+                + Add payment
+            </button>
         </div>
     </section>
 
@@ -71,7 +74,7 @@
                 <h2>Payment Schedule</h2>
                 <p>Weekly scheduled payments for the selected month.</p>
             </div>
-        
+
             <div id="weeklyChart" class="chart"></div>
         </section>
 
@@ -94,9 +97,9 @@
                 <h2>Payment Checklist</h2>
                 <p>Manage and track your monthly payments.</p>
             </div>
-             
+
             <div class="payment-filters">
-            
+
                 <div class="filter-input">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="11" cy="11" r="7"></circle>
@@ -107,6 +110,7 @@
                         type="text"
                         id="searchInput"
                         placeholder="Search payments..."
+                        aria-label="Search payments"
                     >
                 </div>
 
@@ -115,7 +119,7 @@
                         <path d="M4 5h16l-6.5 7.5v5l-3 1.5v-6.5L4 5z"></path>
                     </svg>
 
-                    <select id="categoryFilter">
+                    <select id="categoryFilter" aria-label="Filter by category">
                         <option value="all">All Categories</option>
                         <option value="Office">Office</option>
                         <option value="Utilities">Utilities</option>
@@ -128,7 +132,7 @@
                 </div>
 
                 <div class="filter-select">
-                    <select id="statusFilter">
+                    <select id="statusFilter" aria-label="Filter by status">
                         <option value="all">All Status</option>
                         <option value="Paid">Paid</option>
                         <option value="Pending">Pending</option>
@@ -143,9 +147,15 @@
             <h3>Add a new payment</h3>
 
             <div class="form-grid">
+
                 <div>
                     <label for="paymentTitle">Payment name</label>
-                    <input type="text" id="paymentTitle" placeholder="e.g. Office rent" required>
+                    <input
+                        type="text"
+                        id="paymentTitle"
+                        placeholder="e.g. Office rent"
+                        required
+                    >
                 </div>
 
                 <div>
@@ -169,37 +179,56 @@
 
                 <div>
                     <label for="paymentAmount">Amount (PKR)</label>
-                    <input type="number" id="paymentAmount" min="1" step="1" placeholder="Enter amount" required>
+                    <input
+                        type="number"
+                        id="paymentAmount"
+                        min="1"
+                        step="1"
+                        placeholder="Enter amount"
+                        required
+                    >
                 </div>
+
             </div>
 
             <div class="form-actions">
-                <button type="submit" class="save-btn">Save payment</button>
-                <button type="button" id="cancelFormBtn" class="cancel-btn">Cancel</button>
+                <button type="submit" class="save-btn">
+                    Save payment
+                </button>
+
+                <button type="button" id="cancelFormBtn" class="cancel-btn">
+                    Cancel
+                </button>
             </div>
         </form>
 
         <div class="table-container">
             <table>
+                <caption>Monthly payment details</caption>
+
                 <thead>
                     <tr>
-                        <th>Payment</th>
-                        <th>Category</th>
-                        <th>Due date</th>
-                        <th>Amount (PKR)</th>
-                        <th>Status</th>
+                        <th scope="col">Payment</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Due date</th>
+                        <th scope="col">Amount (PKR)</th>
+                        <th scope="col">Status</th>
                     </tr>
                 </thead>
+
                 <tbody id="paymentTableBody"></tbody>
             </table>
         </div>
 
-        <p id="emptyMessage" class="empty-message" hidden>No payments found.</p>
+        <p id="emptyMessage" class="empty-message" hidden>
+            No payments found.
+        </p>
 
     </section>
 
 </main>
 
 <script src="script.js"></script>
+
 </body>
 </html>

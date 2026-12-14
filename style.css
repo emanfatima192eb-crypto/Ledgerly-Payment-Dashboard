@@ -10,6 +10,8 @@ body {
     color: #183d32;
 }
 
+/* Navbar */
+
 .navbar {
     display: flex;
     align-items: center;
@@ -26,7 +28,6 @@ body {
     align-items: center;
     gap: 10px;
 }
-
 
 .logo-icon {
     width: 32px;
@@ -89,6 +90,8 @@ body {
     transform: translate(-8px, -8px);
 }
 
+/* Dashboard */
+
 .dashboard {
     padding: 25px 40px;
 }
@@ -144,7 +147,15 @@ body {
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    transition: background-color 0.2s ease;
 }
+
+.add-payment-btn:hover,
+.save-btn:hover {
+    background-color: #205b49;
+}
+
+/* Summary Cards */
 
 .summary-section {
     display: grid;
@@ -188,6 +199,8 @@ body {
     color: white;
 }
 
+/* Payment Schedule */
+
 .schedule-container {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
@@ -220,6 +233,8 @@ body {
     font-size: 21px;
     margin: 0 0 6px;
 }
+
+/* Chart */
 
 .chart {
     display: flex;
@@ -322,6 +337,8 @@ body {
     white-space: nowrap;
 }
 
+/* Next Payments */
+
 .next-payment-item {
     display: flex;
     justify-content: space-between;
@@ -389,6 +406,8 @@ body {
     font-size: 14px;
 }
 
+/* Status Badges */
+
 .paid-badge,
 .pending-badge {
     display: inline-block;
@@ -396,6 +415,7 @@ body {
     border-radius: 20px;
     font-size: 12px;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .paid-badge {
@@ -407,6 +427,21 @@ body {
     background-color: #fff2d9;
     color: #a36b0b;
 }
+
+/* Status Toggle Button */
+
+.status-toggle {
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.status-toggle:hover {
+    opacity: 0.8;
+}
+
+/* Payment Checklist */
 
 .payments-header {
     display: flex;
@@ -481,6 +516,8 @@ body {
     cursor: pointer;
 }
 
+/* Add Payment Form */
+
 .payment-form {
     padding: 20px;
     background-color: #f7f9f7;
@@ -539,6 +576,12 @@ body {
     cursor: pointer;
 }
 
+.cancel-btn:hover {
+    background-color: #edf2ee;
+}
+
+/* Payment Table */
+
 .table-container {
     width: 100%;
     overflow-x: auto;
@@ -548,6 +591,13 @@ table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
+}
+
+table caption {
+    text-align: left;
+    padding: 10px 0;
+    color: #718078;
+    font-size: 13px;
 }
 
 thead {
@@ -602,11 +652,15 @@ tbody tr:last-child td {
     stroke-linejoin: round;
 }
 
+/* Empty Message */
+
 .empty-message {
     color: #718078;
     text-align: center;
     padding: 20px;
 }
+
+/* Common Styles */
 
 button,
 input,
@@ -622,7 +676,10 @@ select:focus-visible {
     outline-offset: 3px;
 }
 
+/* Tablet Responsive */
+
 @media (max-width: 900px) {
+
     .dashboard {
         padding: 25px 20px;
     }
@@ -645,7 +702,10 @@ select:focus-visible {
     }
 }
 
+/* Small Tablet Responsive */
+
 @media (max-width: 700px) {
+
     .payments-header {
         flex-direction: column;
         align-items: stretch;
@@ -662,7 +722,10 @@ select:focus-visible {
     }
 }
 
+/* Mobile Responsive */
+
 @media (max-width: 600px) {
+
     .navbar {
         flex-wrap: wrap;
         gap: 15px;
@@ -759,7 +822,7 @@ select:focus-visible {
     .chart-bars,
     .chart-labels {
         gap: 4px;
-    } 
+    }
 
     .chart-value {
         font-size: 9px;

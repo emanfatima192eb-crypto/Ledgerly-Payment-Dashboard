@@ -17,6 +17,11 @@ const addPaymentBtn = document.getElementById("addPaymentBtn");
 const cancelFormBtn = document.getElementById("cancelFormBtn");
 const emptyMessage = document.getElementById("emptyMessage");
 
+const paymentTitle = document.getElementById("paymentTitle");
+const paymentCategory = document.getElementById("paymentCategory");
+const paymentDate = document.getElementById("paymentDate");
+const paymentAmount = document.getElementById("paymentAmount");
+
 const defaultPayments = [
     {
         id: 1,
@@ -60,11 +65,52 @@ const defaultPayments = [
     }
 ];
 
-let payments =
-    JSON.parse(localStorage.getItem("ledgerlyPayments")) || defaultPayments;
+function loadPayments() {
+    try {
+        const savedPayments = localStorage.getItem("ledgerlyPayments");
+
+        if (savedPayments === null) {
+            return defaultPayments;
+        }
+
+        const parsedPayments = JSON.parse(savedPayments);
+
+        if (
+            !Array.isArray(parsedPayments) ||
+            !parsedPayments.every(function (payment) {
+                return payment &&
+                    Number.isFinite(Number(payment.id)) &&
+                    typeof payment.title === "string" &&
+                    typeof payment.category === "string" &&
+                    typeof payment.date === "string" &&
+                    Number.isFinite(Number(payment.amount)) &&
+                    Number(payment.amount) > 0 &&
+                    ["Paid", "Pending"].includes(payment.status);
+            })
+        ) {
+            return defaultPayments;
+        }
+
+        return parsedPayments;
+
+    } catch (error) {
+        console.error("Error loading payments:", error);
+        return defaultPayments;
+    }
+}
+
+let payments = loadPayments();
 
 function savePayments() {
-    localStorage.setItem("ledgerlyPayments", JSON.stringify(payments));
+    try {
+        localStorage.setItem(
+            "ledgerlyPayments",
+            JSON.stringify(payments)
+        );
+    } catch (error) {
+        console.error("Error saving payments:", error);
+        alert("Unable to save payments. Please check your browser storage.");
+    }
 }
 
 function formatAmount(amount) {
@@ -153,12 +199,22 @@ function updateChart() {
             }, 0);
     });
 
-    const yAxisLabels = [50, 40, 30, 20, 10, 0];
+    const maxTotal = Math.max(50000, ...weeklyTotals);
+    const chartMax = Math.ceil(maxTotal / 10000) * 10000;
+
+    const yAxisLabels = [
+        chartMax,
+        chartMax * 0.8,
+        chartMax * 0.6,
+        chartMax * 0.4,
+        chartMax * 0.2,
+        0
+    ];
 
     weeklyChart.innerHTML = `
         <div class="chart-y-axis">
             ${yAxisLabels.map(function (value) {
-                return `<span>${value === 0 ? "0" : value + "k"}</span>`;
+                return `<span>${value === 0 ? "0" : (value / 1000) + "k"}</span>`;
             }).join("")}
         </div>
 
@@ -174,10 +230,7 @@ function updateChart() {
                     ${weeklyRanges.map(function (range, index) {
                         const total = weeklyTotals[index];
 
-                        const height = Math.min(
-                            (total / 50000) * 100,
-                            100
-                        );
+                        const height = (total / chartMax) * 100;
 
                         const chartAmount = total === 0
                             ? "0"
@@ -407,10 +460,17 @@ function updateTable() {
 
                     <td>${formatDate(payment.date)}</td>
 
-                    <td>${Number(payment.amount).toLocaleString("en-PK")}</td>
+                    <td>${formatAmount(payment.amount)}</td>
 
                     <td>
-                        <span class="${badgeClass}">${payment.status}</span>
+                        <button
+                            type="button"
+                            class="status-toggle ${badgeClass}"
+                            data-id="${payment.id}"
+                            aria-label="Change ${escapeHTML(payment.title)} status, currently ${payment.status}"
+                        >
+                            ${payment.status}
+                        </button>
                     </td>
                 </tr>
             `;
@@ -424,14 +484,34 @@ function renderDashboard() {
     updateTable();
 }
 
+paymentTableBody.addEventListener("click", function (event) {
+    const statusButton = event.target.closest(".status-toggle");
+
+    if (!statusButton) {
+        return;
+    }
+
+    const paymentId = Number(statusButton.dataset.id);
+
+    const payment = payments.find(function (item) {
+        return item.id === paymentId;
+    });
+
+    if (!payment) {
+        return;
+    }
+
+    payment.status = payment.status === "Paid" ? "Pending" : "Paid";
+
+    savePayments();
+    renderDashboard();
+});
+
 addPaymentBtn.addEventListener("click", function () {
     paymentForm.hidden = !paymentForm.hidden;
 
     if (!paymentForm.hidden) {
-        const selectedMonth = monthSelect.value;
-        const defaultDate = selectedMonth + "-01";
-
-        document.getElementById("paymentDate").value = defaultDate;
+        paymentDate.value = monthSelect.value + "-01";
 
         paymentForm.scrollIntoView({
             behavior: "smooth",
@@ -448,13 +528,33 @@ cancelFormBtn.addEventListener("click", function () {
 paymentForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const title = document.getElementById("paymentTitle").value.trim();
-    const category = document.getElementById("paymentCategory").value;
-    const date = document.getElementById("paymentDate").value;
-    const amount = Number(document.getElementById("paymentAmount").value);
+    const title = paymentTitle.value.trim();
+    const category = paymentCategory.value;
+    const date = paymentDate.value;
+    const amount = Number(paymentAmount.value);
 
-    if (!title || !category || !date || !Number.isFinite(amount) || amount <= 0) {
-        alert("Please fill in all fields with a valid amount.");
+    const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+        !Number.isNaN(new Date(date + "T00:00:00").getTime()) &&
+        new Date(date + "T00:00:00").toISOString().slice(0, 10) === date;
+
+    const validCategories = [
+        "Office",
+        "Utilities",
+        "Household",
+        "Food",
+        "Transport",
+        "Shopping",
+        "Other"
+    ];
+
+    if (
+        !title ||
+        !validCategories.includes(category) ||
+        !validDate ||
+        !Number.isSafeInteger(amount) ||
+        amount <= 0
+    ) {
+        alert("Please fill in all fields with valid information.");
         return;
     }
 
@@ -468,12 +568,14 @@ paymentForm.addEventListener("submit", function (event) {
     };
 
     payments.push(newPayment);
+
     savePayments();
 
     paymentForm.reset();
     paymentForm.hidden = true;
 
     monthSelect.value = date.slice(0, 7);
+
     renderDashboard();
 });
 
